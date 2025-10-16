@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
+Jinja2
+py-clob-client
+websockets
+aiohttp
+web3
+eth-account
