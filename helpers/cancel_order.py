@@ -30,5 +30,5 @@ creds = ApiCreds(
 # Initialize ClobClient
 client = ClobClient(HOST, key=PRIVATE_KEY, chain_id=POLYGON, creds=creds)
 
-resp = client.cancel(order_id="0x2bfd967d2d09b15943bb426c53da6b4a43d99c25c8e4b46882fc4ed5c1b602be")
+resp = client.cancel(order_id="0x485be5223be33859966a98ebf509dd13b9b40a122211025c0876282510f3e7af")
 print(resp)

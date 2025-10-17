@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 import asyncio
 from .routes import dashboard
 from .services.websocket_manager import ws_manager
@@ -30,43 +29,37 @@ def health():
 
 
 async def fetch_positions_periodically():
-    """Fetch positions every 30 seconds"""
+    """Fetch positions every 5 seconds for faster updates"""
     while True:
         try:
             await positions_service.fetch_positions()
         except Exception as e:
-            print(f"❌ Error in positions fetch loop: {e}")
-        await asyncio.sleep(30)  # Fetch every 30 seconds
+            print(f"[ERROR] Error in positions fetch loop: {e}")
+        await asyncio.sleep(5)
 
 
 async def refresh_orders_periodically():
-    """Refresh open orders from REST API every 3 seconds to keep them in sync"""
-    await asyncio.sleep(3)  # Wait for initial fetch
+    """Refresh open orders from REST API every 1 second to keep them in sync"""
+    await asyncio.sleep(1)
     while True:
         try:
             await ws_manager.fetch_existing_orders()
         except Exception as e:
-            print(f"❌ Error in orders refresh loop: {e}")
-        await asyncio.sleep(3)  # Refresh every 3 seconds for fast updates
+            print(f"[ERROR] Error in orders refresh loop: {e}")
+        await asyncio.sleep(1)
 
 
 @app.on_event("startup")
 async def startup_event():
     """Run on app startup"""
-    print("🚀 Polymarket Dashboard started successfully")
-    # Start WebSocket connection
     await ws_manager.start()
-    # Initial positions fetch
     await positions_service.fetch_positions()
-    # Start periodic positions fetching
     asyncio.create_task(fetch_positions_periodically())
-    # Start periodic orders refresh to keep them in sync
     asyncio.create_task(refresh_orders_periodically())
 
 
 @app.on_event("shutdown")
 async def shutdown_event():
     """Run on app shutdown"""
-    print("🛑 Polymarket Dashboard shutting down")
     await ws_manager.stop()
 

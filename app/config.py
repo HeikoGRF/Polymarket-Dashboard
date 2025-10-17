@@ -9,11 +9,7 @@ class Settings(BaseModel):
     api_secret: str
     api_passphrase: str
     host: str
-    chain_id: str
     rpc_url: Optional[str] = Field(default=None)
-
-    class Config:
-        arbitrary_types_allowed = True
 
 SETTINGS = Settings(
     private_key=os.getenv("PRIVATE_KEY", ""),
@@ -22,7 +18,6 @@ SETTINGS = Settings(
     api_secret=os.getenv("API_SECRET", ""),
     api_passphrase=os.getenv("API_PASSPHRASE", ""),
     host=os.getenv("HOST", "https://clob.polymarket.com"),
-    chain_id=os.getenv("CHAIN_ID", "137"),
     rpc_url=os.getenv("RPC_URL"),
 )
 

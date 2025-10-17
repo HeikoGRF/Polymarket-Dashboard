@@ -47,11 +47,9 @@ class PositionsService:
             # Convert from smallest unit to USDC (6 decimals)
             balance_usdc = balance_raw / (10 ** USDC_DECIMALS)
             self.wallet_balance = balance_usdc
-            print(f"💰 Wallet USDC balance: ${balance_usdc:.2f}")
             return balance_usdc
             
         except Exception as e:
-            print(f"⚠️ Error fetching wallet balance: {e}")
             self.wallet_balance = 0.0
             return 0.0
     
@@ -80,7 +78,6 @@ class PositionsService:
                         data = await response.json()
                         self.positions = data if isinstance(data, list) else []
                         self.last_fetch_error = None
-                        print(f"✅ Fetched {len(self.positions)} positions from Data API")
                         
                         # Also fetch wallet balance
                         await self.fetch_wallet_balance()
@@ -89,12 +86,10 @@ class PositionsService:
                     else:
                         error_text = await response.text()
                         self.last_fetch_error = f"HTTP {response.status}: {error_text}"
-                        print(f"❌ Error fetching positions: {self.last_fetch_error}")
                         return []
         
         except Exception as e:
             self.last_fetch_error = str(e)
-            print(f"❌ Exception fetching positions: {e}")
             return []
     
     def get_positions(self) -> List[Dict[str, Any]]:
@@ -103,20 +98,32 @@ class PositionsService:
     
     def get_position_stats(self) -> Dict[str, Any]:
         """Calculate position statistics including wallet balance"""
-        positions_value = sum(p.get("currentValue", 0) for p in self.positions) if self.positions else 0.0
-        total_pnl = sum(p.get("cashPnl", 0) for p in self.positions) if self.positions else 0.0
-        redeemable_count = sum(1 for p in self.positions if p.get("redeemable", False)) if self.positions else 0
-        mergeable_count = sum(1 for p in self.positions if p.get("mergeable", False)) if self.positions else 0
+        if not self.positions:
+            return {
+                "total_positions": 0,
+                "wallet_balance": round(self.wallet_balance, 2),
+                "positions_value": 0.0,
+                "total_portfolio_value": round(self.wallet_balance, 2),
+                "total_pnl": 0.0,
+                "total_percent_pnl": 0.0,
+                "redeemable_count": 0,
+                "mergeable_count": 0
+            }
+        
+        positions_value = sum(p.get("currentValue", 0) for p in self.positions)
+        total_pnl = sum(p.get("cashPnl", 0) for p in self.positions)
+        redeemable_count = sum(1 for p in self.positions if p.get("redeemable", False))
+        mergeable_count = sum(1 for p in self.positions if p.get("mergeable", False))
         
         # Calculate weighted average percent PnL
-        total_initial = sum(p.get("initialValue", 0) for p in self.positions) if self.positions else 0
+        total_initial = sum(p.get("initialValue", 0) for p in self.positions)
         avg_percent_pnl = (total_pnl / total_initial * 100) if total_initial > 0 else 0
         
         # Total portfolio value = wallet + positions
         total_portfolio_value = self.wallet_balance + positions_value
         
         return {
-            "total_positions": len(self.positions) if self.positions else 0,
+            "total_positions": len(self.positions),
             "wallet_balance": round(self.wallet_balance, 2),
             "positions_value": round(positions_value, 2),
             "total_portfolio_value": round(total_portfolio_value, 2),
